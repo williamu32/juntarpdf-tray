@@ -1,0 +1,417 @@
+:root {
+  --bg-main: #0e0f14;
+  --bg-panel: #151821;
+  --bg-hover: #1e2230;
+
+  --border: rgba(255, 255, 255, 0.12);
+  --border-dashed: rgba(255, 255, 255, 0.2);
+
+  --text-main: #e6e6eb;
+  --text-muted: #9ca3af;
+
+  --accent: #3b82f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text-main);
+}
+
+/* ==============================
+   LAYOUT
+   ============================== */
+
+.app {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ==============================
+   DROPZONE
+   ============================== */
+
+.dropzone {
+  position: relative;
+  background: var(--bg-panel);
+  border: 2px dashed var(--border-dashed);
+  border-radius: 14px;
+  padding: 16px;
+  min-height: 220px;
+  color: var(--text-muted);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dropzone:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.dropzone.drag-over {
+  border-color: #6366f1;
+  background: #151525;
+}
+
+.dropzone.invalid {
+  border-color: #d43702;
+  background: #2a1616;
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(-4px); }
+  50%  { transform: translateX(4px); }
+  75%  { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+
+/* ==============================
+   DROPZONE — ESTADO VAZIO
+   ============================== */
+
+.dropzone-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.drop-icon {
+  width: 26px;
+  height: 26px;
+  stroke: var(--accent);
+  opacity: 0.85;
+}
+
+.drop-text {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* ==============================
+   LISTA DE PDFs DENTRO DA DROPZONE
+   ============================== */
+
+.dropzone-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: relative;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  max-height: 180px;
+  overflow-y: auto;
+  width: 100%;
+}
+
+@media (max-width: 360px) {
+  .dropzone-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==============================
+   ITEM DA LISTA
+   ============================== */
+
+.dropzone-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+
+  /* ✅ AUMENTA O TAMANHO */
+  padding: 8px 10px;     /* antes: 8px 10px */
+  min-height: 19px;       /* garante altura confortável */
+
+  border-radius: 10px;
+  background: #1b1b1b;
+
+  /* ✅ Texto maior */
+  font-size: 13px;        /* antes: 13px */
+
+
+  cursor: grab;
+  user-select: none;
+  will-change: transform;
+
+  transition:
+    transform 260ms cubic-bezier(.22, .61, .36, 1),
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+}
+
+.dropzone-item:hover {
+  background: rgba(59, 130, 246, 0.12);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.dropzone-item:hover .dropzone-filename {
+  color: #ffffff;
+}
+
+.dropzone-item:active {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+
+/* ==============================
+   DRAG — HANDLE E ÍCONE
+   ============================== */
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  color: #555;
+  cursor: grab;
+  padding: 0 4px;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.dropzone-item:hover .drag-handle {
+  color: #aaa;
+}
+
+.pdf-icon {
+  display: flex;
+  align-items: center;
+  color: #6b7efa;
+  flex-shrink: 0;
+}
+
+/* ==============================
+   DRAG — ESTADOS
+   ============================== */
+
+.dropzone-item.dragging {
+  opacity: 0.4;
+  transform: scale(0.95);
+  background: #1a1a2e;
+  border: 1px dashed #4f46e5;
+  cursor: grabbing;
+  z-index: 10;
+  transition: none;
+}
+
+/* bloqueia pointer-events nos filhos durante drag */
+.dropzone-item.dragging * {
+  pointer-events: none;
+}
+
+/* Indicador de posição — linha azul entre itens */
+.drop-indicator {
+  display: none;
+  position: fixed;
+  height: 2px;
+  background: #4f46e5;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: 0 0 6px rgba(79, 70, 229, 0.7);
+  transition: top 0.08s ease;
+}
+
+.dropzone-item.drag-over-top {
+  border-top: 2px solid #4f46e5 !important;
+}
+
+.dropzone-item.drag-over-bottom {
+  border-bottom: 2px solid #4f46e5 !important;
+}
+
+/* ==============================
+   NOME E BOTÃO REMOVER
+   ============================== */
+
+.dropzone-filename {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #e5e5e5;
+  cursor: pointer;
+}
+
+.dropzone-remove {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+
+.dropzone-remove:hover {
+  color: #ff5c5c;
+}
+
+/* ==============================
+   TOOLTIP CUSTOMIZADO
+   ============================== */
+
+.tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 260px;
+  padding: 8px 10px;
+  background: #222;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.35;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.tooltip.visible {
+  opacity: 1;
+}
+
+/* ==============================
+   BOTÃO MERGE
+   ============================== */
+
+.merge-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  background: #4f46e5;
+  border: none;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.merge-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.merge-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   ACTIONS (botões secundários)
+   ============================== */
+
+.actions {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.action-btn {
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  color: var(--text-main);
+  border: none;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.action-btn:first-child {
+  border-top: none;
+}
+
+.action-btn:hover {
+  background: var(--bg-hover);
+}
+
+.lucide-icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+/* ==============================
+   REORDER — grid reorganiza em tempo real
+   ============================== */
+
+/* transição dos itens ao abrirem espaço no grid */
+.dropzone-item {
+  transition:
+    transform 240ms cubic-bezier(.34, 1.4, .64, 1),
+    opacity   200ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease !important;
+}
+
+/* Placeholder — slot vazio onde o item estava */
+.dropzone-item.drag-placeholder {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 1.5px dashed rgba(255, 59, 48, 0.25) !important;
+  transform: scale(0.93) !important;
+  transition: none !important;
+}
+
+/* Ghost — card que segue o cursor */
+.dropzone-item.ghost {
+  border: 1.5px dashed #ff3b30 !important;
+  background: #1f222f !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+  transform: scale(1.05) !important;
+  cursor: grabbing !important;
+  transition: none !important;
+  user-select: none;
+  will-change: left, top, transform, opacity;
+}
+
+/* ✅ Pouso suave — sem piscar, entra com fade + leve bounce */
+@keyframes land {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+ 
+.dropzone-item.landing {
+  animation: land 45ms cubic-bezier(.4, 0, .2, 1) forwards;
+}
