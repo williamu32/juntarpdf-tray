@@ -1,13 +1,3 @@
-Perfeito — vou recriar **seu README.md completo**, já atualizado com **o estado real do projeto hoje**, focado em:
-
-*   ✅ Clareza para humanos
-*   ✅ Continuidade por outro LLM
-*   ✅ Profissionalismo (sem template genérico)
-*   ✅ Documentação do reorder como diferencial
-
-Você pode **substituir todo o conteúdo atual do README** por este abaixo.
-
-***
 
 # 📎 Juntar PDF — Tray App (Tauri + Vanilla TS)
 
